@@ -1,0 +1,4 @@
+[submodule "VeCore"]
+	path = VeCore
+	url = https://github.com/AsjerS/VeCore.git
+	branch = main
