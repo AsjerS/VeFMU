@@ -25,9 +25,9 @@ jobs:
       with:
         dotnet-version: '11.0.x'
 
-    - name: Publish VeSCU (${{ matrix.arch }})
+    - name: Publish VeFMU (${{ matrix.arch }})
       run: >
-        dotnet publish src/VeSCU/VeSCU.csproj
+        dotnet publish src/VeFMU/VeFMU.csproj
         -c Release
         -r ${{ matrix.arch }}
         --self-contained false
@@ -37,10 +37,10 @@ jobs:
     - name: Package Portable ZIP (${{ matrix.arch }})
       shell: pwsh
       run: |
-        $publishDir = "src/VeSCU/bin/Release/net11.0-windows/${{ matrix.arch }}/publish"
+        $publishDir = "src/VeFMU/bin/Release/net11.0-windows/${{ matrix.arch }}/publish"
         New-Item -ItemType Directory -Force -Path dist
         New-Item -ItemType File -Force -Path "$publishDir/config.toml"
-        Compress-Archive -Path "$publishDir/VeSCU.exe", "$publishDir/config.toml" -DestinationPath "dist/VeSCU-${{ matrix.arch }}-portable.zip"
+        Compress-Archive -Path "$publishDir/VeFMU.exe", "$publishDir/config.toml" -DestinationPath "dist/VeFMU-${{ matrix.arch }}-portable.zip"
 
     - name: Setup Inno Setup
       run: choco install innosetup -y --no-progress
@@ -55,7 +55,7 @@ jobs:
     - name: Upload Packages
       uses: actions/upload-artifact@v7
       with:
-        name: VeSCU-Packages-${{ matrix.arch }}
+        name: VeFMU-Packages-${{ matrix.arch }}
         path: dist/*
 
   release:
