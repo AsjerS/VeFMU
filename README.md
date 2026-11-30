@@ -107,7 +107,7 @@ HysteresisTemperature = 3.0
 SpeedCurve = [] # empty SpeedCurve (default): don't do anything to this fan
 # you may also remove an entire block like this if you don't need it
 
-...
+# ...
 
 # NVIDIA GeForce RTX 2080 - GPU Fan
 [Fans."/gpu-nvidia/0/control/1/control"]
