@@ -13,6 +13,7 @@
     <File Path="build.bat" />
     <File Path="LICENSE" />
     <File Path="README.md" />
+    <File Path="ThirdPartyNotices.txt" />
   </Folder>
   <Project Path="src/VeFMU/VeFMU.csproj" />
   <Project Path="VeCore/src/VeCore/VeCore.csproj" />

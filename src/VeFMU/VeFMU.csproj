@@ -26,4 +26,10 @@
 	  <ProjectReference Include="..\..\VeCore\src\VeCore\VeCore.csproj" />
 	</ItemGroup>
 
+    <ItemGroup>
+        <EmbeddedResource Include="..\..\ThirdPartyNotices.txt">
+            <LogicalName>ThirdPartyNotices.txt</LogicalName>
+        </EmbeddedResource>
+    </ItemGroup>
+
 </Project>
