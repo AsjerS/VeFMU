@@ -2,7 +2,7 @@
   width="128"
   height="128"
   viewBox="0 0 128 128"
-  xmlns="http://www.w3.org/2000/svg">
+  xmlns="http://www.w3.org/2000/svg" style="background:black">
 
 	<!-- © 2026 Asjer Severin -->
 
@@ -24,7 +24,7 @@
 		</g>
 	</defs>
 
-	<g fill="none" stroke="#3695d9" stroke-width="20" stroke-linecap="butt">
+	<g fill="none" stroke="#1462a6" stroke-width="20" stroke-linecap="butt">
 		<use href="#v-path" clip-path="url(#v-border-clip)" stroke-linejoin="bevel" />
 		<use href="#e-bars" />
 	</g>
