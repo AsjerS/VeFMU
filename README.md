@@ -15,6 +15,12 @@ Download a release from [**here**](https://github.com/AsjerS/VeFMU/releases/late
 
 The program requires [.NET Desktop Runtime 11](https://dotnet.microsoft.com/download/dotnet/11.0) to run.
 
+## Screenshots
+
+| Tray icon menu | Quick switch menu |
+| --- | --- |
+| <img src="assets/screenshot-tray.webp" alt="Screenshot of the tray icon menu" /> | <img src="assets/screenshot-quick.webp" alt="Screenshot of the quick switch menu" /> |
+
 ## Features
 
 - Can manage your fans using LibreHardwareMonitorLib.
