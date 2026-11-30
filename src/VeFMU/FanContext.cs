@@ -1,15 +1,21 @@
 using System.Diagnostics;
 using System.Globalization;
+using System.Runtime.InteropServices;
 using VeCore;
 
 namespace VeFMU;
 
-internal sealed class FanContext : ApplicationContext
+internal sealed partial class FanContext : ApplicationContext
 {
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool SetForegroundWindow(IntPtr hWnd);
+
     private readonly AppConfig _config;
     private readonly ProfilesManager _profilesManager;
     private readonly HardwareService _hardwareService;
     private readonly NotifyIcon _trayIcon;
+    private readonly ContextMenuStrip _profilesMenu = new();
     private readonly ToolStripMenuItem _profilesSubMenu;
     private readonly System.Windows.Forms.Timer _pollTimer;
     private readonly List<HotkeyListener> _hotkeyListener = [];
@@ -42,19 +48,17 @@ internal sealed class FanContext : ApplicationContext
             {
                 Items =
                 {
-                    _profilesSubMenu,
-
-                    new ToolStripSeparator(),
-
-                    new ToolStripMenuItem("Open Profiles Folder", null, (_, _) =>
+                    new ToolStripMenuItem("Open Config Folder", null, (_, _) =>
                         Process.Start(new ProcessStartInfo
                             {
-                                FileName = AppPaths.ProfilesDirectory,
+                                FileName = AppPaths.ConfigDirectory,
                                 UseShellExecute = true
                             })),
 
-                    new ToolStripMenuItem("Reload Configs", null, (_, _)
+                    new ToolStripMenuItem("Reload", null, (_, _)
                         => Reload()),
+
+                    _profilesSubMenu,
 
                     new ToolStripSeparator(),
 
@@ -73,7 +77,19 @@ internal sealed class FanContext : ApplicationContext
             });
 
         _trayIcon.MouseClick += (_, e) =>
-            { if (e.Button == MouseButtons.Middle) Reload(); };
+        {
+            switch (e.Button)
+            {
+                case MouseButtons.Left:
+                    SetForegroundWindow(_profilesMenu.Handle);
+                    _profilesMenu.Show(Cursor.Position);
+                    break;
+
+                case MouseButtons.Middle:
+                    Reload();
+                    break;
+            }
+        };
 
         _pollTimer = new System.Windows.Forms.Timer { Interval = _config.PollIntervalMs };
         _pollTimer.Tick += (_, _) => ApplyProfile(_activeProfileName);
@@ -96,19 +112,20 @@ internal sealed class FanContext : ApplicationContext
                 profile.Hotkey, () => ApplyProfile(name)));
         }
 
+        _profilesMenu.Items.Clear();
         _profilesSubMenu.DropDownItems.Clear();
 
         foreach (var name in _profilesManager.Profiles.Keys)
         {
             string displayName = CultureInfo.CurrentCulture.TextInfo.ToTitleCase(name);
 
-            var item = new ToolStripMenuItem(displayName)
-            {
-                Tag = name
-            };
+            var leftItem = new ToolStripMenuItem(displayName) { Tag = name };
+            leftItem.Click += (_, _) => ApplyProfile(name);
+            _profilesMenu.Items.Add(leftItem);
 
-            item.Click += (_, _) => ApplyProfile(name);
-            _profilesSubMenu.DropDownItems.Add(item);
+            var subItem = new ToolStripMenuItem(displayName) { Tag = name };
+            subItem.Click += (_, _) => ApplyProfile(name);
+            _profilesSubMenu.DropDownItems.Add(subItem);
         }
     }
 
@@ -140,11 +157,17 @@ internal sealed class FanContext : ApplicationContext
         if (profile is not null)
             _hardwareService.ApplyProfile(profile);
 
-        foreach (ToolStripMenuItem item in _profilesSubMenu.DropDownItems)
-        {
+        foreach (ToolStripMenuItem item in _profilesMenu.Items)
             item.Checked = string.Equals(
-                item.Text, _activeProfileName, StringComparison.OrdinalIgnoreCase);
-        }
+                item.Tag as string,
+                _activeProfileName,
+                StringComparison.OrdinalIgnoreCase);
+
+        foreach (ToolStripMenuItem item in _profilesSubMenu.DropDownItems)
+            item.Checked = string.Equals(
+                item.Tag as string,
+                _activeProfileName,
+                StringComparison.OrdinalIgnoreCase);
     }
 
     protected override void ExitThreadCore()
@@ -154,6 +177,8 @@ internal sealed class FanContext : ApplicationContext
 
         foreach (var h in _hotkeyListener) h.Dispose();
         _hotkeyListener.Clear();
+
+        _profilesMenu.Dispose();
 
         _hardwareService.Dispose();
 
