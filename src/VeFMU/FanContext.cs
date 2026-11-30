@@ -36,7 +36,8 @@ internal sealed class FanContext : ApplicationContext
 
         _trayIcon = new NotifyIcon
         {
-            Icon = SystemIcons.Application,
+            Text = AppInfo.Name,
+            Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath),
             ContextMenuStrip = new ContextMenuStrip
             {
                 Items =
@@ -61,8 +62,7 @@ internal sealed class FanContext : ApplicationContext
                         => ExitThread())
                 }
             },
-            Visible = true,
-            Text = AppInfo.Name
+            Visible = true
         };
 
         _trayIcon.DoubleClick += (_, _) =>
