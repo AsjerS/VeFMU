@@ -48,22 +48,29 @@ internal sealed partial class FanContext : ApplicationContext
             {
                 Items =
                 {
+                    _profilesSubMenu,
+
                     new ToolStripMenuItem("Open Config Folder", null, (_, _) =>
                         Process.Start(new ProcessStartInfo
-                            {
-                                FileName = AppPaths.ConfigDirectory,
-                                UseShellExecute = true
-                            })),
+                        {
+                            FileName = AppPaths.ConfigDirectory,
+                            UseShellExecute = true
+                        })),
 
-                    new ToolStripMenuItem("Reload", null, (_, _)
-                        => Reload()),
+                    new ToolStripMenuItem("Reload", null, (_, _) =>
+                        Reload()),
 
-                    _profilesSubMenu,
+                    new ToolStripMenuItem("Start with Windows", null, (s, _) =>
+                        AutoStartupManager<AppInfo>.SetEnabled(((ToolStripMenuItem)s!).Checked))
+                    {
+                        CheckOnClick = true,
+                        Checked = AutoStartupManager<AppInfo>.IsEnabled()
+                    },
 
                     new ToolStripSeparator(),
 
-                    new ToolStripMenuItem("Exit", null, (_, _)
-                        => ExitThread())
+                    new ToolStripMenuItem("Exit", null, (_, _) =>
+                        ExitThread())
                 }
             },
             Visible = true
