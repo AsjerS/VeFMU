@@ -13,8 +13,7 @@ DefaultGroupName=VeFMU
 SetupIconFile=..\src\VeFMU\app.ico
 
 ArchitecturesInstallIn64BitMode=x64compatible arm64
-PrivilegesRequired=lowest
-PrivilegesRequiredOverridesAllowed=dialog
+PrivilegesRequired=admin
 
 OutputDir=out
 OutputBaseFilename=VeFMU-{#AppArch}-installer
@@ -24,15 +23,14 @@ SolidCompression=yes
 [Files]
 Source: "..\src\VeFMU\bin\Release\net11.0-windows\{#AppArch}\publish\VeFMU.exe"; DestDir: "{app}"; Flags: ignoreversion
 
-[Registry]
-Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueName: "VeFMU"; Flags: dontcreatekey uninsdeletevalue
-
 [Icons]
 Name: "{autoprograms}\VeFMU"; Filename: "{app}\VeFMU.exe"
 
 [Run]
-Filename: "{app}\VeFMU.exe"; Description: "Launch VeFMU now"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\VeFMU.exe"; Description: "Launch VeFMU now"; Flags: nowait postinstall skipifsilent shellexec
+
+[UninstallRun]
+Filename: "schtasks.exe"; Parameters: "/Delete /F /TN ""VeFMU"""; Flags: runhidden; RunOnceId: "DeleteVeFMUTask"
 
 [UninstallDelete]
-Type: filesandordirs; Name: "{localappdata}\VeFMU"
-Type: filesandordirs; Name: "{userappdata}\VeFMU"
+Type: filesandordirs; Name: "{commonappdata}\VeFMU"

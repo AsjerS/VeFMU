@@ -14,7 +14,7 @@ internal static partial class AppPaths
     public static string ConfigDirectory { get; } = IsPortable
         ? AppDirectory
         : Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+            Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
             AppInfo.Name
         );
 
