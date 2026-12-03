@@ -1,4 +1,5 @@
 using LibreHardwareMonitor.Hardware;
+using Microsoft.Win32;
 using System.Globalization;
 using System.Text;
 
@@ -17,6 +18,10 @@ internal sealed class HardwareService : IDisposable
     private readonly Dictionary<string, float> _lastAppliedSpeeds =
         [with(StringComparer.OrdinalIgnoreCase)];
 
+    private ProfileConfig? _cachedProfile;
+    private IHardware[] _activeSensorHardware = [];
+    private volatile bool _forceReapply;
+
     public HardwareService()
     {
         _computer = new Computer
@@ -29,13 +34,22 @@ internal sealed class HardwareService : IDisposable
 
         _computer.Open();
         IndexHardware();
+
+        SystemEvents.PowerModeChanged += OnPowerModeChanged;
     }
+
+    private void OnPowerModeChanged(object? sender, PowerModeChangedEventArgs e)
+    {
+        if (e.Mode == PowerModes.Resume)
+            _forceReapply = true;
+    }
+
+    public void InvalidateProfileCache() => _cachedProfile = null;
 
     private void IndexHardware()
     {
         foreach (var hardware in _computer.Hardware)
         {
-            hardware.Update();
             CrawlNode(hardware);
         }
 
@@ -65,15 +79,38 @@ internal sealed class HardwareService : IDisposable
         }
     }
 
+    private IHardware[] GetRequiredHardware(ProfileConfig profile)
+    {
+        var hardware = new HashSet<IHardware>();
+
+        foreach (var rule in profile.Fans.Values)
+        {
+            if (rule.SpeedCurve.Count > 1
+                && !string.IsNullOrWhiteSpace(rule.SensorInput)
+                && _temperatureSensors.TryGetValue(rule.SensorInput, out var sensor))
+            {
+                hardware.Add(sensor.Hardware);
+            }
+        }
+
+        return [.. hardware];
+    }
+
     public void ApplyProfile(ProfileConfig profile)
     {
-        foreach (var hardware in _computer.Hardware)
-        {
-            hardware.Update();
+        bool forceApply = _forceReapply;
+        if (forceApply)
+            _forceReapply = false;
 
-            foreach (var subHardware in hardware.SubHardware)
-                subHardware.Update();
+        if (!ReferenceEquals(profile, _cachedProfile))
+        {
+            _cachedProfile = profile;
+            _activeSensorHardware = GetRequiredHardware(profile);
+            forceApply = true;
         }
+
+        foreach (var hardware in _activeSensorHardware)
+            hardware.Update();
 
         foreach (var (fanId, rule) in profile.Fans)
         {
@@ -87,8 +124,14 @@ internal sealed class HardwareService : IDisposable
                     control.MinSoftwareValue,
                     control.MaxSoftwareValue
                 );
-                control.SetSoftware(targetSpeed);
-                _lastAppliedSpeeds[fanId] = targetSpeed;
+
+                if (forceApply
+                    || !_lastAppliedSpeeds.TryGetValue(fanId, out float last)
+                    || last != targetSpeed)
+                {
+                    control.SetSoftware(targetSpeed);
+                    _lastAppliedSpeeds[fanId] = targetSpeed;
+                }
             }
         }
     }
@@ -194,6 +237,7 @@ internal sealed class HardwareService : IDisposable
 
     public void Dispose()
     {
+        SystemEvents.PowerModeChanged -= OnPowerModeChanged;
         ResetToDefault();
         _computer.Close();
     }
