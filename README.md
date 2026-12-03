@@ -84,7 +84,7 @@ HysteresisTemperature = 3.0
 # in the format [Temperature (Celsius), Speed (%)]
 SpeedCurve = [
   [0, 0], # at 0°C, apply 0% speed
-  [50, 30], # at 50°C, apply 30% speed (53°C in reality, because of HysteresisTemperature)
+  [50, 30], # at 50°C, apply 30% speed
   [70, 50], # at 70°C, apply 50% speed
   [85, 100] # at 85°C, apply 100% speed
 ]
