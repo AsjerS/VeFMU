@@ -25,10 +25,18 @@ The program requires [.NET Desktop Runtime 11](https://dotnet.microsoft.com/down
 
 - Can manage your fans using LibreHardwareMonitorLib.
 - Built-in support for hotkeys.
-- High performance: only uses \~40 MB RAM, only polls as often as you want (every 3 seconds by default).
-- Fast WinForms UI: left-click to switch profiles, middle-click to reload, right-click for the menu.
-- Doesn't connect to the internet, doesn't prompt for auto updates, doesn't perform unnecessary disk writes.
-- Has a portable mode (not that useful but was only 5 extra lines of code).
+- High performance: only uses 12\~40 MB RAM (lower when idle for a long time), using \~0.0% CPU.
+  - Optimised: only calculates/polls what it needs to, only as often as you tell it to in the config.
+  - Fast WinForms UI: left-click to switch profiles, middle-click to reload, right-click for the menu.
+- Versatile: uses a simple TOML configuration to try to give you as much control as possible.
+  - If some control is missing, open an issue and I'll attempt to add it.
+- It does not ...
+  - ... connect to the internet.
+  - ... perform unnecessary disk writes.
+  - ... overwrite any fan speeds by default.
+  - ... prompt for auto updates.
+  - ... have much of a GUI.
+- Has a portable mode.
 
 ## Configuration
 
